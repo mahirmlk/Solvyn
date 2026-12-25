@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1210 234" width="1210" height="234">
+<title>Solvyn task review for the Atlas API example</title>
+<rect width="100%" height="100%" rx="20" fill="#f8fafd"/>
+<rect x="37" y="39" width="236" height="108" rx="17" stroke="#c1cddd" stroke-width="2" fill="#ffffff"/>
+<text x="155" y="84.84" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#172033">Request</text>
+<text x="155" y="120.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#536379">Auth rate limits</text>
+<rect x="337" y="39" width="236" height="108" rx="17" stroke="#245fd2" stroke-width="2" fill="#edf4ff"/>
+<text x="455" y="84.84" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#245fd2">Workspace</text>
+<text x="455" y="120.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#536379">Edit selected files</text>
+<rect x="637" y="39" width="236" height="108" rx="17" stroke="#245fd2" stroke-width="2" fill="#edf4ff"/>
+<text x="755" y="84.84" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#245fd2">Verification</text>
+<text x="755" y="120.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#536379">Run isolated tests</text>
+<rect x="937" y="39" width="236" height="108" rx="17" stroke="#10674b" stroke-width="2" fill="#e8f8ee"/>
+<text x="1055" y="84.84" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" fill="#10674b">Draft PR</text>
+<text x="1055" y="120.14" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#536379">Review on GitHub</text>
+<g fill="none" stroke="#245fd2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><polyline points="281,93 329,93"/><path d="M-12 -7L0 0L-12 7" transform="translate(329 93) rotate(0)"/></g>
+<g fill="none" stroke="#245fd2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><polyline points="581,93 629,93"/><path d="M-12 -7L0 0L-12 7" transform="translate(629 93) rotate(0)"/></g>
+<g fill="none" stroke="#245fd2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><polyline points="881,93 929,93"/><path d="M-12 -7L0 0L-12 7" transform="translate(929 93) rotate(0)"/></g>
+<text x="155" y="199.48" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#172033">Confirm scope</text>
+<text x="455" y="199.48" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#172033">Inspect the diff</text>
+<text x="755" y="199.48" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#172033">Approve the run</text>
+<text x="1055" y="199.48" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#10674b">Decide on merge</text>
+</svg>

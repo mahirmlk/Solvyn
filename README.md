@@ -1,44 +1,37 @@
-# Solvyn
-
 <div align="center">
-
-<p><img src="docs/assets/solvyn-wordmark.svg" width="210" height="52" alt="Solvyn"></p>
-
-<h2>Your self-hosted AI engineering team</h2>
-
-<p>Connect a GitHub project, assign engineering work to a configured teammate, and review the workspace changes and verification results before opening a draft pull request.</p>
-
-<p>
-  <a href="#features">Features</a> |
-  <a href="#architecture">Architecture</a> |
-  <a href="#quick-start">Quick Start</a> |
-  <a href="./API.md">API</a> |
-  <a href="#documentation">Docs</a>
-</p>
-
-[![CI](https://github.com/mahirmlk/Solvyn/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/mahirmlk/Solvyn/actions/workflows/ci-cd.yml)
-![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
-![FastAPI 0.115+](https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white)
-![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?logo=next.js&logoColor=white)
-![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
-![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![Redis 7](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
-
+  <h1>Solvyn</h1>
+  <p>Self-hosted AI teammates for GitHub projects. Review their code, approve isolated checks, and decide when to open a draft pull request.</p>
+  <a href="https://github.com/mahirmlk/Solvyn/raw/refs/heads/main/docs/assets/launch/solvyn-launch.mp4">
+    <img src="docs/assets/launch/solvyn-preview.webp" width="960" alt="Solvyn demo showing a request for auth rate limits, a workspace diff, an approved test run, and a draft pull request">
+  </a>
+  <p>
+    <a href="https://github.com/mahirmlk/Solvyn/raw/refs/heads/main/docs/assets/launch/solvyn-launch.mp4"><strong>Download the launch video (MP4 with sound)</strong></a> ·
+    <a href="#quick-start">Quick start</a> ·
+    <a href="#architecture">Architecture</a> ·
+    <a href="docs/API.md">API</a> ·
+    <a href="#documentation">Docs</a>
+  </p>
 </div>
 
-Solvyn gives engineering teams a self-hosted place to configure AI teammates, connect GitHub projects, assign scoped work, and review task history. GitHub-seeded task workspaces use selected repository files pinned to a commit; other workspaces can start from supplied UTF-8 files. Teammate tools follow project permissions, and verification requests require approval before running in an isolated container. An owner or admin can inspect a task diff and request a draft pull request. A person decides whether to merge it; production deployment follows a separate operator-controlled workflow.
+## From a rate limit request to a draft PR
 
-> Solvyn is under active development. The repository, task, workspace, approval, and delivery components are present. The full product workflow and production deployment still need release validation. See the [shipment readiness assessment](./docs/SHIPMENT_READINESS.md).
+“Add rate limits to auth endpoints.” In the Atlas API demo, the Tech Lead turns that request into a plan. The limit comes from settings, and users below the limit can still sign in. You can inspect the exact change to `src/auth/rate_limit.py` before approving `pytest -q`.
+
+![The team confirms scope, reviews selected file changes, approves isolated tests, and decides whether to merge on GitHub.](docs/assets/launch/task-review.svg)
+
+[Excalidraw source](docs/assets/launch/task-review.excalidraw)
+
+The demo uses sample data. Solvyn is under active development. See [shipment readiness](docs/SHIPMENT_READINESS.md) for the remaining workflow and deployment checks.
 
 ## Features
 
 ### Repository context and task assignment
 
-Connect public GitHub repositories or private repositories authorized through an encrypted organization integration. Solvyn inspects bounded repository trees and manifests, then lets an authorized user seed a task workspace with selected files at one pinned commit. Tasks keep their dependencies, handoffs, status, and activity in PostgreSQL.
+Connect a public repository or link a private repository through the [GitHub App](docs/GITHUB_APP_SETUP.md). Solvyn inspects bounded repository trees and manifests, then lets an authorized user seed a task workspace with selected files at one pinned commit. Tasks keep their dependencies, handoffs, status, and activity in PostgreSQL.
 
 Repository inspection extracts static direct dependency names from supported manifests at the root and one directory below. Discovery is bounded and deterministic; it does not resolve versions, scan for vulnerabilities, or report available updates.
 
-### Permission-scoped teammate work
+### File permissions
 
 Teammates receive file tools according to the grants on their task. Those tools can list, read, search, write, or delete workspace files. The runtime records tool activity without copying file contents into the audit record.
 
@@ -46,7 +39,10 @@ Teammates receive file tools according to the grants on their task. Those tools 
 
 Teammates can request test, build, lint, type-check, or security verification. An owner or admin approves verification before the networkless, resource-limited container runs it. Solvyn saves bounded output and the workspace digest with each result. An owner or admin can inspect the diff and create a draft pull request from the pinned source revision.
 
-Verification requests use these defaults; a request may supply a different command, which remains visible for owner or admin approval:
+<details>
+<summary>Verification commands</summary>
+
+An owner or admin sees the exact command before approving it. These defaults apply when a request omits the command.
 
 | Kind | Default command |
 |---|---|
@@ -56,17 +52,17 @@ Verification requests use these defaults; a request may supply a different comma
 | `typecheck` | `mypy .` |
 | `security` | `ruff check --select S .` |
 
+</details>
+
 ### Persistent teammate conversations
 
-Users can save and resume teammate conversations scoped to an assigned project. Recent messages are bounded before they are passed as context; direct conversations do not grant workspace tools.
+Resume a conversation in its project, then [confirm the task and its acceptance criteria](docs/teammate-conversation-task-bridge.md). A conversation alone grants no file access.
 
-### Operations and hosting
+### Repository signals
 
-Task history includes approvals, verification attempts, delivery records, and recorded usage. Configured GitHub events and recurring maintenance checks appear for human review. Use the development Compose stack locally or follow the production Compose guide. The Kubernetes workflow needs operator configuration; it has not been validated in a controlled deployment.
+Task history includes approvals, verification attempts, delivery records, and recorded usage. Review GitHub events, Dependabot alerts, and scheduled maintenance reminders before assigning work.
 
-### Agent roles and specializations
-
-Solvyn provisions four persistent teammate roles. Each role is bound to a specific agent implementation:
+### Teammates
 
 | Teammate role | Agent type | Primary responsibility |
 |---|---|---|
@@ -74,6 +70,9 @@ Solvyn provisions four persistent teammate roles. Each role is bound to a specif
 | Software Engineer | `backend-engineer` | Implementing assigned engineering changes |
 | QA Engineer | `qa-engineer` | Test and verification work |
 | Security Engineer | `security-auditor` | Security-focused review |
+
+<details>
+<summary>Workflow agents and templates</summary>
 
 The workflow registry also exposes nine agent types. These are agent implementations available to workflow graphs; registry presence does not make every type a persistent teammate.
 
@@ -89,27 +88,19 @@ The workflow registry also exposes nine agent types. These are agent implementat
 | `security-auditor` | Vulnerability, OWASP, and secret checks |
 | `system-designer` | Architecture, technology choices, and schema design |
 
-Three workflow templates are present: **feature** (9 agent steps), **bugfix** (4), and **release** (3). The feature graph begins with product analysis and system design, runs backend and frontend work in parallel, then schedules QA, review, security, DevOps, and documentation steps. Templates describe available workflow graphs; they do not claim every task runs every step.
+Choose a **feature**, **bugfix**, or **release** workflow. The feature graph begins with product analysis and system design, runs backend and frontend work in parallel, then schedules QA, review, security, DevOps, and documentation steps. Templates describe available workflow graphs; they do not claim every task runs every step.
+
+</details>
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    User[Developer] --> UI[Next.js dashboard]
-    UI --> API[FastAPI API]
-    API --> DB[(PostgreSQL with pgvector)]
-    API --> Redis[(Redis)]
-    API --> GitHub[GitHub REST API]
-    API --> LLM[Configured model provider]
-    API --> Supervisor[Private sandbox supervisor]
-    Supervisor --> Job[Networkless job container]
-    Worker[Scheduler and verification worker] --> DB
-    Worker --> Supervisor
-```
+![The Next.js dashboard calls FastAPI. The API connects to GitHub, model providers, PostgreSQL, Redis, and a private supervisor. The worker uses PostgreSQL and the supervisor, which runs networkless jobs.](docs/assets/launch/architecture.svg)
 
-The API stores durable task and approval state in PostgreSQL. Redis supports messaging and coordination. In the production Compose setup, only the trusted sandbox supervisor receives Docker Engine access; job containers do not receive host credentials or network access.
+[Excalidraw source](docs/assets/launch/architecture.excalidraw) · [Service details](ARCHITECTURE.md)
 
-## Quick Start
+The API stores durable task and approval state in PostgreSQL. Redis supports messaging and coordination. In production Compose, only the sandbox supervisor has Docker Engine access. Verification jobs run without host credentials or network access.
+
+## Quick start
 
 ### Requirements
 
@@ -120,7 +111,7 @@ The API stores durable task and approval state in PostgreSQL. Redis supports mes
 
 PostgreSQL with pgvector and Redis run in the development Compose stack.
 
-### 1. Clone and install
+### Clone and install
 
 ```bash
 git clone https://github.com/mahirmlk/Solvyn.git
@@ -133,20 +124,20 @@ cd ..
 
 On Windows PowerShell, activate a virtual environment with `.venv\Scripts\Activate.ps1` if you created one. On macOS or Linux, use `source .venv/bin/activate`.
 
-### 2. Configure the environment
+### Configure the environment
 
 Copy `.env.example` to `.env`. Set unique local values for `POSTGRES_PASSWORD`, `JWT_SECRET`, and `API_KEY_SECRET`, and add a key for the LLM provider you use. Solvyn supports OpenRouter, Groq, and DeepSeek provider configuration. Keep `.env` out of source control.
 
-Public registration is disabled by default. For a local-only setup, set `ALLOW_PUBLIC_REGISTRATION=true`. For a networked deployment, keep it disabled and use the one-time bootstrap flow described in `.env.example` and [DEPLOYMENT.md](./DEPLOYMENT.md).
+Public registration is disabled by default. For a local-only setup, set `ALLOW_PUBLIC_REGISTRATION=true`. For a networked deployment, keep it disabled and use the one-time bootstrap flow described in `.env.example` and [DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-### 3. Start the database and Redis
+### Start the database and Redis
 
 ```bash
 docker compose up -d db redis
 alembic upgrade head
 ```
 
-### 4. Start the API and dashboard
+### Start the API and dashboard
 
 In one terminal, from the repository root:
 
@@ -162,6 +153,9 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). The API reference is at [http://localhost:8000/docs](http://localhost:8000/docs), and Prometheus metrics are exposed at [http://localhost:8000/metrics](http://localhost:8000/metrics). The frontend uses `http://localhost:8000/api/v1` by default; set `SOLVYN_API_URL` on the frontend server to change it.
+
+<details>
+<summary>CLI commands</summary>
 
 ### CLI
 
@@ -184,20 +178,20 @@ Install the Python package, then run `solvyn --help`. The CLI includes status an
 
 For example, `solvyn run --agent code-reviewer --task "Review the authentication changes" --output review.md` runs a focused review and writes its response to a file. Use `solvyn COMMAND --help` for command-specific options.
 
-## How a task workspace works
+</details>
 
-1. An organization owner or admin connects a repository to a project.
-2. An authorized user assigns work to a teammate with explicit permissions.
-3. An authorized user creates a workspace from selected repository files or supplied UTF-8 files. Repository files are read at one pinned commit.
-4. The teammate uses only the file tools allowed by its grants. Verification requests use default commands or a requested command and require owner or admin approval.
-5. An owner or admin inspects the diff and digest, then can create a draft pull request on GitHub.
+## Task workspaces
 
-Solvyn treats repository content as untrusted input. The organization GitHub token is encrypted at rest and used by the API to access linked repositories; it is not sent to the model or sandbox. Tenant-owned records use PostgreSQL row-level security.
+An owner or admin connects a repository to a project. When you assign a teammate, choose its file permissions and the files it needs. Solvyn reads those files at a pinned commit. You can also supply UTF-8 files for a standalone workspace.
+
+An owner or admin reviews the requested command before verification runs. Solvyn records the output against a digest of the workspace so reviewers can tell which changes were tested. For repository tasks, an owner or admin can review the diff and request a draft PR. Your team handles the merge on GitHub.
+
+Solvyn treats repository content as untrusted input. The API uses short-lived GitHub App installation tokens for private repositories. Tokens stay out of model prompts and verification containers. Tenant-owned records use PostgreSQL row-level security.
 
 ## Current limits
 
 - Repository workspaces contain selected files; the current task flow does not create a full clone or Git worktree.
-- Teammates cannot run arbitrary shell commands or install project dependencies. Approved verification commands run in a networkless sandbox.
+- Teammates have no unrestricted shell. A separate fetcher can [stage locked Python or npm dependencies](docs/dependency-installation.md) for supported verification jobs. The job itself runs without network access.
 - Before a task workspace exists, repository search matches file paths. Content search is available inside an assigned workspace.
 - Delivery opens a draft pull request. A person reviews and merges it.
 - Dependency review schedules currently create reminders; Solvyn does not bundle a dependency vulnerability scanner.
@@ -214,6 +208,9 @@ make test
 ```
 
 The test suite includes PostgreSQL-backed integration coverage. CI also builds the API and frontend images and runs dependency vulnerability checks. Sandbox container integration tests require a running Linux Docker Engine and are opt-in; see [the sandbox runtime guide](./docs/SANDBOX_RUNTIME.md).
+
+<details>
+<summary>Evaluation checks and runtime metrics</summary>
 
 ## Evaluations and test coverage
 
@@ -259,13 +256,15 @@ These counts describe code and test definitions in this repository, not runtime 
 | Evaluator unit test methods | 13 | `tests/test_eval.py` |
 | Evaluator check categories | 4 | `solvyn/eval/evaluator.py` |
 
+</details>
+
 ## Documentation
 
 | Guide | What it covers |
 |---|---|
 | [Architecture](./ARCHITECTURE.md) | Services, data flow, and design decisions |
-| [API reference](./API.md) | Routes, authentication, schemas, and errors |
-| [Deployment](./DEPLOYMENT.md) | Local setup, self-hosted Compose, Kubernetes workflow, backup, and recovery |
+| [API reference](docs/API.md) | Routes, authentication, schemas, and errors |
+| [Deployment](docs/DEPLOYMENT.md) | Local setup, self-hosted Compose, Kubernetes workflow, backup, and recovery |
 | [Security](./SECURITY.md) | Authentication, tenant isolation, integrations, and execution boundaries |
 | [Repository intelligence](./docs/REPOSITORY_INTELLIGENCE.md) | GitHub connection, repository inspection, and access limits |
 | [Sandbox runtime](./docs/SANDBOX_RUNTIME.md) | Workspace tools, verification profiles, and container isolation |
